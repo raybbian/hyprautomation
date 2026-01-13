@@ -1,0 +1,15 @@
+[repository]
+name = "hyprautomation"
+authors = ["raybbian"]
+commit_pins = [
+    # ["ab1d80f3d6aebd57a0971b53a1993b1c1dfe0b09", ""], #v0.53.1
+]
+
+[hyprautomation]
+description = "A Hyprland automation plugin."
+authors = ["raybbian"]
+output = "build/libhyprautomation.so"
+build = [
+    "meson setup build --buildtype=debug",
+    "cd build && meson compile"
+]
