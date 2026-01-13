@@ -116,7 +116,7 @@ static SDispatchResult button_pressed(std::string in) {
         != g_pInputManager->m_currentlyHeldButtons.end();
 
     return SDispatchResult {
-        .success = true,
+        .success = false,
         .error = down ? "1" : "0",
     };
 }
@@ -125,7 +125,7 @@ static SDispatchResult cursor_pos(std::string in) {
     const auto pos = g_pInputManager->getMouseCoordsInternal();
 
     return SDispatchResult {
-        .success = true,
+        .success = false,
         .error = std::format("{} {}", (int)pos.x, (int)pos.y),
     };
 }
