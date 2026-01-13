@@ -103,7 +103,7 @@ static SDispatchResult button_pressed(std::string in) {
 
     uint32_t button;
     try {
-        button = std::stoul(std::string {data[0]});
+        button = std::stoul(std::string(data[0]));
     } catch (...) {
         return {.success = false, .error = "invalid input"};
     }
@@ -136,8 +136,8 @@ static SDispatchResult click(std::string in) {
     uint32_t button;
     bool pressed;
     try {
-        button = std::stoul(std::string {data[0]});
-        pressed = std::stoul(std::string {data[1]}) == 1;
+        button = std::stoul(std::string(data[0]));
+        pressed = std::stoul(std::string(data[1])) == 1;
     } catch (...) {
         return {.success = false, .error = "invalid input"};
     }
@@ -162,9 +162,9 @@ static SDispatchResult keybind(std::string in) {
     // keycode
     uint32_t key;
     try {
-        press = std::stoul(std::string {data[0]}) == 1;
-        modifier = std::stoul(std::string {data[1]});
-        key = std::stoul(std::string {data[2]}) - 8; // xkb offset
+        press = std::stoul(std::string(data[0])) == 1;
+        modifier = std::stoul(std::string(data[1]));
+        key = std::stoul(std::string(data[2])) - 8; // xkb offset
     } catch (...) {
         return {.success = false, .error = "invalid input"};
     }
