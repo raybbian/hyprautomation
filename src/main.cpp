@@ -1,8 +1,11 @@
 #include <unistd.h>
 
 #include <any>
+#include <format>
 #include <hyprutils/string/VarList2.hpp>
 #include <sstream>
+
+#include "src/SharedDefs.hpp"
 
 #define private public
 #include <hyprland/src/managers/PointerManager.hpp>
@@ -95,6 +98,38 @@ static SDispatchResult scroll(std::string in) {
     return {};
 }
 
+static SDispatchResult button_pressed(std::string in) {
+    CVarList2 data(std::move(in));
+
+    uint32_t button;
+    try {
+        button = std::stoul(std::string {data[0]});
+    } catch (...) {
+        return {.success = false, .error = "invalid input"};
+    }
+
+    const bool down = std::find(
+                          g_pInputManager->m_currentlyHeldButtons.begin(),
+                          g_pInputManager->m_currentlyHeldButtons.end(),
+                          button
+                      )
+        != g_pInputManager->m_currentlyHeldButtons.end();
+
+    return SDispatchResult {
+        .success = true,
+        .error = down ? "1" : "0",
+    };
+}
+
+static SDispatchResult cursor_pos(std::string in) {
+    const auto pos = g_pInputManager->getMouseCoordsInternal();
+
+    return SDispatchResult {
+        .success = true,
+        .error = std::format("{} {}", (int)pos.x, (int)pos.y),
+    };
+}
+
 static SDispatchResult click(std::string in) {
     CVarList2 data(std::move(in));
 
@@ -146,9 +181,11 @@ static SDispatchResult keybind(std::string in) {
 APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
     PHANDLE = handle;
 
-    HyprlandAPI::addDispatcherV2(PHANDLE, "plugin:hyprautomation:scroll", ::scroll);
-    HyprlandAPI::addDispatcherV2(PHANDLE, "plugin:hyprautomation:click", ::click);
-    HyprlandAPI::addDispatcherV2(PHANDLE, "plugin:hyprautomation:keybind", ::keybind);
+    HyprlandAPI::addDispatcherV2(PHANDLE, "plugin:hyprautomation:scroll", scroll);
+    HyprlandAPI::addDispatcherV2(PHANDLE, "plugin:hyprautomation:click", click);
+    HyprlandAPI::addDispatcherV2(PHANDLE, "plugin:hyprautomation:keybind", keybind);
+    HyprlandAPI::addDispatcherV2(PHANDLE, "plugin:hyprautomation:button_pressed", button_pressed);
+    HyprlandAPI::addDispatcherV2(PHANDLE, "plugin:hyprautomation:cursor_pos", cursor_pos);
 
     g_mouse = HyprAutoMouse::create();
     g_pInputManager->newMouse(g_mouse);
